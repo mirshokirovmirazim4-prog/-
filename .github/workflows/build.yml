@@ -5,20 +5,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: unpack project
+        run: unzip -o "$(ls *.zip | head -n 1)" -d project
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install pillow
-      - run: python tools/make_assets.py
+      - name: make textures
+        working-directory: project
+        run: python tools/make_assets.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 25
-      - run: chmod +x gradlew
-      - run: ./gradlew build
+      - name: build
+        working-directory: project
+        run: |
+          chmod +x gradlew
+          ./gradlew build
       - uses: actions/upload-artifact@v4
         with:
           name: redcube-mod
           path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+            project/build/libs/*.jar
+            !project/build/libs/*-sources.jar
